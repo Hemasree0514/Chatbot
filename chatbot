@@ -1,0 +1,345 @@
+import tkinter as tk
+from tkinter import scrolledtext
+from datetime import datetime
+import time
+import random
+from word2number import w2n
+
+def speak(text):
+    chat_area.insert(tk.END, f"Bot: {text}\n")
+    chat_area.see(tk.END)
+
+def listen():
+    user_input = user_entry.get().strip().lower()
+    user_entry.delete(0, tk.END)
+    if user_input:
+        chat_area.insert(tk.END, f"You: {user_input}\n")
+        chat_area.see(tk.END)
+        return user_input
+    else:
+        speak("I didn't catch that. Could you please type it again?")
+        return None
+
+def think_delay(seconds=1):
+    root.update()
+    time.sleep(seconds)
+
+def get_number(prompt):
+    speak(prompt)
+    response = wait_for_input()
+    if response is None:
+        raise ValueError("I didn't hear anything. Please repeat a number.")
+    try:
+        return w2n.word_to_num(response)
+    except:
+        try:
+            return float(response)
+        except:
+            raise ValueError(f"I heard '{response}', but couldn't convert it to a number. Try saying a number like 'ten' or '5'.")
+
+def wait_for_input():
+    global waiting_for_input
+    waiting_for_input = True
+    while waiting_for_input:
+        root.update()
+        time.sleep(0.1)
+    return last_user_input
+
+def on_send():
+    global waiting_for_input, last_user_input
+    query = listen()
+    if query:
+        last_user_input = query
+        waiting_for_input = False
+        if not chatbot_running:
+            return
+        think_delay(0.5)
+        process_query(query)
+
+def process_query(query):
+    if "hello" in query:
+        speak("Hi there! How can I assist you?")
+    elif "your name" in query:
+        speak("I am your text-based assistant.")
+    elif "how are you" in query:
+        speak("I'm just a bunch of code, but I'm functioning as expected!")
+    elif "time" in query:
+        now = datetime.now()
+        current_time = now.strftime("%H:%M:%S")
+        speak(f"The current time is {current_time}")
+    elif "day" in query:
+        now = datetime.now()
+        current_day = now.strftime("%A")
+        speak(f"Today is {current_day}")
+    elif "date" in query:
+        now = datetime.now()
+        current_date = now.strftime("%Y-%m-%d")
+        speak(f"Today's date is {current_date}")
+    elif "weather" in query:
+        speak("I'm unable to check the weather at the moment, but you can use your favorite weather app.")
+    elif "joke" in query:
+        jokes = [
+            "Why don't scientists trust atoms? Because they make up everything.",
+            "Why did the scarecrow win an award? Because he was outstanding in his field.",
+            "I told my computer I needed a break, and it said no problem—it would go to sleep."
+        ]
+        speak(random.choice(jokes))
+    elif "motivate" in query or "quote" in query:
+        quotes = [
+            "Believe in yourself and all that you are.",
+            "The harder you work for something, the greater you'll feel when you achieve it.",
+            "Don't watch the clock; do what it does. Keep going."
+        ]
+        speak(random.choice(quotes))
+    elif "add" in query or "plus" in query:
+        speak("Tell me the two numbers to add.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            speak(f"The result is {num1 + num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "subtract" in query or "minus" in query:
+        speak("Tell me the two numbers to subtract.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            speak(f"The result is {num1 - num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "multiply" in query or "times" in query:
+        speak("Tell me the two numbers to multiply.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            speak(f"The result is {num1 * num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "divide" in query:
+        speak("Tell me the two numbers to divide.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            if num2 == 0:
+                speak("Division by zero is not allowed.")
+            else:
+                speak(f"The result is {num1 / num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "fact" in query or "fun fact" in query:
+        facts = [
+            "Did you know that honey never spoils?",
+            "Octopuses have three hearts.",
+            "A day on Venus is longer than its year."
+        ]
+        speak(random.choice(facts))
+    elif "thank you" in query or "thanks" in query:
+        speak("You're welcome! Happy to help.")
+    elif "exit" in query or "bye" in query:
+        speak("Goodbye!")
+        global chatbot_running
+        chatbot_running = False
+        root.quit()
+    else:
+        speak("I'm not sure how to respond to that. Could you ask something else?")
+
+def start_chatbot():
+    global chatbot_running
+    chatbot_running = True
+    speak("Hello, how can I help you today?")
+
+# GUI Setup
+root = tk.Tk()
+root.title("Text Chatbot")
+root.geometry("600x500")
+
+chat_area = scrolledtext.ScrolledText(root, wrap=tk.WORD, font=("Arial", 12))
+chat_area.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+
+frame = tk.Frame(root)
+frame.pack(pady=5)
+
+user_entry = tk.Entry(frame, font=("Arial", 12), width=50)
+user_entry.pack(side=tk.LEFT, padx=10)
+
+send_button = tk.Button(frame, text="Send", command=on_send)
+send_button.pack(side=tk.LEFT)
+
+last_user_input = ""
+waiting_for_input = False
+chatbot_running = False
+
+start_chatbot()
+root.mainloop()import tkinter as tk
+from tkinter import scrolledtext
+from datetime import datetime
+import time
+import random
+from word2number import w2n
+
+def speak(text):
+    chat_area.insert(tk.END, f"Bot: {text}\n")
+    chat_area.see(tk.END)
+
+def listen():
+    user_input = user_entry.get().strip().lower()
+    user_entry.delete(0, tk.END)
+    if user_input:
+        chat_area.insert(tk.END, f"You: {user_input}\n")
+        chat_area.see(tk.END)
+        return user_input
+    else:
+        speak("I didn't catch that. Could you please type it again?")
+        return None
+
+def think_delay(seconds=1):
+    root.update()
+    time.sleep(seconds)
+
+def get_number(prompt):
+    speak(prompt)
+    response = wait_for_input()
+    if response is None:
+        raise ValueError("I didn't hear anything. Please repeat a number.")
+    try:
+        return w2n.word_to_num(response)
+    except:
+        try:
+            return float(response)
+        except:
+            raise ValueError(f"I heard '{response}', but couldn't convert it to a number. Try saying a number like 'ten' or '5'.")
+
+def wait_for_input():
+    global waiting_for_input
+    waiting_for_input = True
+    while waiting_for_input:
+        root.update()
+        time.sleep(0.1)
+    return last_user_input
+
+def on_send():
+    global waiting_for_input, last_user_input
+    query = listen()
+    if query:
+        last_user_input = query
+        waiting_for_input = False
+        if not chatbot_running:
+            return
+        think_delay(0.5)
+        process_query(query)
+
+def process_query(query):
+    if "hello" in query:
+        speak("Hi there! How can I assist you?")
+    elif "your name" in query:
+        speak("I am your text-based assistant.")
+    elif "how are you" in query:
+        speak("I'm just a bunch of code, but I'm functioning as expected!")
+    elif "time" in query:
+        now = datetime.now()
+        current_time = now.strftime("%H:%M:%S")
+        speak(f"The current time is {current_time}")
+    elif "day" in query:
+        now = datetime.now()
+        current_day = now.strftime("%A")
+        speak(f"Today is {current_day}")
+    elif "date" in query:
+        now = datetime.now()
+        current_date = now.strftime("%Y-%m-%d")
+        speak(f"Today's date is {current_date}")
+    elif "weather" in query:
+        speak("I'm unable to check the weather at the moment, but you can use your favorite weather app.")
+    elif "joke" in query:
+        jokes = [
+            "Why don't scientists trust atoms? Because they make up everything.",
+            "Why did the scarecrow win an award? Because he was outstanding in his field.",
+            "I told my computer I needed a break, and it said no problem—it would go to sleep."
+        ]
+        speak(random.choice(jokes))
+    elif "motivate" in query or "quote" in query:
+        quotes = [
+            "Believe in yourself and all that you are.",
+            "The harder you work for something, the greater you'll feel when you achieve it.",
+            "Don't watch the clock; do what it does. Keep going."
+        ]
+        speak(random.choice(quotes))
+    elif "add" in query or "plus" in query:
+        speak("Tell me the two numbers to add.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            speak(f"The result is {num1 + num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "subtract" in query or "minus" in query:
+        speak("Tell me the two numbers to subtract.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            speak(f"The result is {num1 - num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "multiply" in query or "times" in query:
+        speak("Tell me the two numbers to multiply.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            speak(f"The result is {num1 * num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "divide" in query:
+        speak("Tell me the two numbers to divide.")
+        try:
+            num1 = get_number("First number?")
+            num2 = get_number("Second number?")
+            if num2 == 0:
+                speak("Division by zero is not allowed.")
+            else:
+                speak(f"The result is {num1 / num2}")
+        except ValueError as e:
+            speak(str(e))
+    elif "fact" in query or "fun fact" in query:
+        facts = [
+            "Did you know that honey never spoils?",
+            "Octopuses have three hearts.",
+            "A day on Venus is longer than its year."
+        ]
+        speak(random.choice(facts))
+    elif "thank you" in query or "thanks" in query:
+        speak("You're welcome! Happy to help.")
+    elif "exit" in query or "bye" in query:
+        speak("Goodbye!")
+        global chatbot_running
+        chatbot_running = False
+        root.quit()
+    else:
+        speak("I'm not sure how to respond to that. Could you ask something else?")
+
+def start_chatbot():
+    global chatbot_running
+    chatbot_running = True
+    speak("Hello, how can I help you today?")
+
+# GUI Setup
+root = tk.Tk()
+root.title("Text Chatbot")
+root.geometry("600x500")
+
+chat_area = scrolledtext.ScrolledText(root, wrap=tk.WORD, font=("Arial", 12))
+chat_area.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+
+frame = tk.Frame(root)
+frame.pack(pady=5)
+
+user_entry = tk.Entry(frame, font=("Arial", 12), width=50)
+user_entry.pack(side=tk.LEFT, padx=10)
+
+send_button = tk.Button(frame, text="Send", command=on_send)
+send_button.pack(side=tk.LEFT)
+
+last_user_input = ""
+waiting_for_input = False
+chatbot_running = False
+
+start_chatbot()
+root.mainloop()
